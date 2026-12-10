@@ -39,7 +39,36 @@ def plot_streamflow(dates, flows, sites):
     plt.show()
 
 
+def summarize(dates, flows, sites):
+    """Print and save summary statistics for each gauge."""
+    # Excel check for gauge 10163000: MAX = 131.0 cfs; AVERAGE = 56.95236111111111 cfs
+    print(f"{'Gauge':<12}{'Max (cfs)':>12}{'Date of max':>21}{'Min (cfs)':>12}{'Avg (cfs)':>12}")
+
+    with open("streamflow_summary.csv", "w") as summary_file:
+        summary_file.write("Gauge,Max (cfs),Date of max,Min (cfs),Avg (cfs)\n")
+
+        for column, site in enumerate(sites):
+            gauge_flows = flows[:, column]
+            maximum = np.max(gauge_flows)
+            minimum = np.min(gauge_flows)
+            average = np.mean(gauge_flows)
+            max_row = np.argmax(gauge_flows)
+            date_of_max = dates[max_row]
+
+            print(
+                f"{site:<12}"
+                f"{maximum:12.1f}"
+                f"{date_of_max:>21}"
+                f"{minimum:12.1f}"
+                f"{average:12.1f}"
+            )
+            summary_file.write(
+                f"{site},{maximum:.1f},{date_of_max},{minimum:.1f},{average:.1f}\n"
+            )
+
+
 # Main program
 sites = ["10163000", "10155200", "10155500", "10154200", "10155000"]
 dates, flows = load_streamflow("June-2021-Provo-River-Streamflow-Rates (1).csv")
 plot_streamflow(dates, flows, sites)
+summarize(dates, flows, sites)
