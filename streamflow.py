@@ -1,32 +1,45 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-data_provo = np.genfromtxt(
-    'June-2021-Provo-River-Streamflow-Rates (1).csv',
-    delimiter=',',
-    dtype=str,
-    skip_header=1
-)
 
-x_provo = data_provo[:, 0]
-y_1_provo = data_provo[:, 1].astype(float)
-y_2_provo = data_provo[:, 2].astype(float)
-y_3_provo = data_provo[:, 3].astype(float)
-y_4_provo = data_provo[:, 4].astype(float)
-y_5_provo = data_provo[:, 5].astype(float)
+def load_streamflow(filename):
+    """Read the streamflow CSV. Return the dates and a 2D array of flows (cfs), one column per gauge."""
+    data_provo = np.genfromtxt(
+        filename,
+        delimiter=',',
+        dtype=str,
+        skip_header=1
+    )
 
-plt.figure(figsize=(12, 6))
-plt.plot(x_provo, y_1_provo, label='Site 10163000', linewidth=1.5)
-plt.plot(x_provo, y_2_provo, label='Site 10155200', linewidth=1.5)
-plt.plot(x_provo, y_3_provo, label='Site 10155500', linewidth=1.5)
-plt.plot(x_provo, y_4_provo, label='Site 10154200', linewidth=1.5)
-plt.plot(x_provo, y_5_provo, label='Site 10155000', linewidth=1.5)
+    dates = data_provo[:, 0]
+    flows = data_provo[:, 1:6].astype(float)
+    return dates, flows
 
-plt.title('Provo River Streamflow Rates (June 2021)', fontsize=14)
-plt.xlabel('Date', fontsize=12)
-plt.ylabel('Flow Rate (cfs)', fontsize=12)
-plt.xticks(x_provo[::5], rotation=45)
-plt.grid(True, linestyle=':', alpha=0.6)
-plt.legend()
-plt.tight_layout()
-plt.show()
+
+def plot_streamflow(dates, flows, sites):
+    """Plot the flow at each gauge, with the same title, labels, and formatting as the Matplotlib HW."""
+    plt.figure(figsize=(12, 6))
+
+    for column, site in enumerate(sites):
+        plt.plot(
+            dates,
+            flows[:, column],
+            label=f'Site {site}',
+            linewidth=1.5
+        )
+
+    plt.title('Provo River Streamflow Rates (June 2021)', fontsize=14)
+    plt.xlabel('Date', fontsize=12)
+    plt.ylabel('Flow Rate (cfs)', fontsize=12)
+    plt.xticks(dates[::5], rotation=45)
+    plt.grid(True, linestyle=':', alpha=0.6)
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig("provo_streamflow.png", dpi=150, bbox_inches="tight")
+    plt.show()
+
+
+# Main program
+sites = ["10163000", "10155200", "10155500", "10154200", "10155000"]
+dates, flows = load_streamflow("June-2021-Provo-River-Streamflow-Rates (1).csv")
+plot_streamflow(dates, flows, sites)
