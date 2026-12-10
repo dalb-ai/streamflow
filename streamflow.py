@@ -39,7 +39,7 @@ def plot_streamflow(dates, flows, sites):
     plt.show()
 
 
-def summarize(dates, flows, sites):
+def summarize(dates, flows, sites): #AI helped me write this function, it is helping me analyze the data and print out the max, min, and average flow rates. 
     """Print and save summary statistics for each gauge."""
     # Excel check for gauge 10163000: MAX = 131.0 cfs; AVERAGE = 56.95236111111111 cfs
     print(f"{'Gauge':<12}{'Max (cfs)':>12}{'Date of max':>21}{'Min (cfs)':>12}{'Avg (cfs)':>12}")
@@ -67,8 +67,22 @@ def summarize(dates, flows, sites):
             )
 
 
+def report_hours_above_threshold(flows, sites, threshold):
+    # AI helped add this loop. This helps me count the readings above the threshold and help me convert each 15-minute reading to 0.25 hours for each gauge.
+    print(f"\nHours in June above {threshold:g} cfs:")
+    print(f"{'Gauge':<12}{'Hours above':>12}")
+
+    for column, site in enumerate(sites):
+        readings_above = np.sum(flows[:, column] > threshold)
+        hours_above = readings_above * 0.25
+        print(f"{site:<12}{hours_above:12.2f}")
+
+
 # Main program
 sites = ["10163000", "10155200", "10155500", "10154200", "10155000"]
 dates, flows = load_streamflow("June-2021-Provo-River-Streamflow-Rates (1).csv")
 plot_streamflow(dates, flows, sites)
 summarize(dates, flows, sites)
+
+threshold = float(input("\nEnter a flow threshold in cfs: "))
+report_hours_above_threshold(flows, sites, threshold)
